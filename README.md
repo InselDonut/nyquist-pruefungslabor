@@ -1,105 +1,194 @@
-# Nyquist Prüfungslabor / Nyquist 考试做题工具
+# Nyquist-Prüfungslabor
 
-这是一个完全在本机运行的 Regelungstechnik 1 考试辅助工具。它把 Nyquist 题分成六个独立步骤，并生成可打印的离线 HTML 报告。
+Das Nyquist-Prüfungslabor ist ein vollständig lokal ausgeführtes Lern- und
+Rechenwerkzeug für Aufgaben aus der Regelungstechnik. Es zerlegt eine
+Nyquist-Aufgabe in sechs klausurtypische Arbeitsschritte und kann einen
+druckbaren, vollständig offline nutzbaren HTML-Bericht erzeugen.
 
-## 启动
+Die Benutzeroberfläche verwendet deutsche Fachbegriffe mit ergänzenden
+chinesischen Erklärungen. Es werden keine Eingaben oder Ergebnisse an einen
+Server übertragen.
 
-1. 双击 `start_nyquist_exam_tool.cmd`。
-2. 如果提示缺少依赖，在此文件夹打开终端并执行：
+## Funktionsumfang
 
-   ```powershell
-   py -3 -m pip install -r requirements.txt
-   ```
+- direkte Eingabe der offenen Übertragungsfunktion \(G_0(s)\);
+- alternative Eingabe von Regler \(G_R(s)\), Strecke \(G_S(s)\) und
+  Messeinrichtung \(G_M(s)\);
+- symbolische Berechnung von Real- und Imaginärteil;
+- Berechnung von Betrag und kontinuierlich entfalteter Phase;
+- automatische Bestimmung markanter Stützstellen und Achsenschnittpunkte;
+- zwei klausurgerechte Wertetabellen für `Re/Im` und `Betrag/Phase`;
+- Nyquist-Diagramm als Klausuransicht oder vollständige Ortskurve;
+- Stabilitätsauswertung mit den Größen \(P\), \(N\) und \(Z\);
+- Bestimmung kritischer Verstärkungen bei genau einem reellen
+  Schleifenverstärkungsparameter;
+- Export eines eigenständigen HTML-Berichts ohne externe Ressourcen;
+- integrierte Vorlagen für die Klausuren SS25 und WS25/26.
 
-3. 安装完成后重新双击启动脚本。
+## Voraussetzungen
 
-Python 3.10 或更高版本通常已经包含 Tkinter。若窗口无法创建，请在 Python 安装程序中启用 **tcl/tk and IDLE**。
+- Python 3.10 oder neuer;
+- Tkinter beziehungsweise **tcl/tk and IDLE**;
+- die Pakete aus `requirements.txt`.
 
-## 使用方法
+Das mitgelieferte Startskript ist für Windows vorgesehen.
 
-1. 选择 `WS25/26`、`SS25` 预设，或选择“Eigene Aufgabe / 自定义题目”。
-2. 选择输入方式：
-   - 直接输入开环 `G0(s)`；
-   - 分别输入 `GR(s)`、`GS(s)`、`GM(s)`，工具计算 `G0=GR*GS*GM`。
-3. 表达式中：
-   - 平方可写成 `s^2` 或 `s**2`；
-   - 乘法必须写 `*`，例如 `3*K/(s+1)`；
-   - 小数使用点，例如 `0.3`。
-4. “数值替换”使用 `名称=数值`，多个参数用逗号分开，例如：
+## Installation
 
-   ```text
-   T=0.5, a=2
-   ```
+Repository klonen:
 
-5. 如果传递函数含一个待分析的环路增益，请填写“增益符号”，例如 `KR`，并给出绘图使用的具体增益值。
-6. 在“支撑频率”中按题目顺序输入数值。可分别勾选：
-   - `ω = 0`
-   - `ω → ∞`
-   - `Re G₀ = 0`（与虚轴交点）
-   - `Im G₀ = 0`（与实轴交点）
-7. 点击“重新计算”。结果分别显示在：
-   - 01 Modellierung / 开环建模
-   - 02 Real- und Imaginärteil / 实部与虚部
-   - 03 Betrag und Phase / 幅值与相位
-   - 04 Stützstellen / 支撑点
-   - 05 Ortskurve / Nyquist 曲线
-   - 06 Nyquist-Auswertung / 稳定性
-8. 在“05 Ortskurve”中选择：
-   - **考试答案视图**：只画 `ω ≥ 0`，与试卷作图方式一致；
-   - **完整 Nyquist 视图**：画正、负频率支路。
-9. 点击“导出离线 HTML”，即可保存一个不需要网络的报告。HTML 会跟随当前曲线视图，可直接打开或打印为 PDF。
+```powershell
+git clone https://github.com/InselDonut/nyquist-pruefungslabor.git
+cd nyquist-pruefungslabor
+```
 
-支撑点页面会生成两张分开的横向考试表：`Re/Im` 表与 `Betrag/Phase` 表。含正符号增益时保留 `K_R` 形式，其余数值最多显示三位小数。
+Abhängigkeiten installieren:
 
-曲线显示模式只影响界面与导出的图片；环绕数 `N`、`P/Z` 和稳定性始终按完整 Nyquist 曲线计算。
+```powershell
+py -3 -m pip install -r requirements.txt
+```
 
-## 默认模型
+Alternativ kann das Repository über GitHub als ZIP-Datei heruntergeladen und
+entpackt werden.
 
-- 连续时间、实系数、严格真有理的 SISO 系统；
-- 单位负反馈；
-- 普通 Nyquist 判据；
-- 若开环在虚轴上有极点，工具会保留可计算的公式，但停止给出普通 Nyquist 稳定结论，并提示需要修正绕行。
+## Start
 
-## 内置试题
+Unter Windows kann das Programm per Doppelklick auf
+`start_nyquist_exam_tool.cmd` gestartet werden.
 
-- **WS25/26**：
+Alternativ:
 
-  ```text
-  G0(s) = 3*KR/((s+1)*(9*s^2+18*s+1))
-  ```
+```powershell
+py -3 app.py
+```
 
-  该预设会补充 `0`、`∞` 和两个坐标轴交点。参考答案支撑表中的若干虚部值与给定 `G0(s)` 不一致，工具会显示勘误提示，并始终按传递函数重新计算。
+Falls Tkinter fehlt, muss in der Python-Installation die optionale Komponente
+**tcl/tk and IDLE** aktiviert werden.
 
-- **SS25**：
+## Bedienung
 
-  ```text
-  GR(s) = 2
-  GS(s) = 1/((s+2)*(s^2+0.3*s+1))
-  GM(s) = 1
-  ```
+1. Eine Vorlage (`WS25/26` oder `SS25`) beziehungsweise
+   `Eigene Aufgabe` auswählen.
+2. Entweder \(G_0(s)\) direkt eingeben oder \(G_R(s)\), \(G_S(s)\) und
+   \(G_M(s)\) getrennt angeben.
+3. Parameterwerte, Stützfrequenzen und gegebenenfalls ein
+   Verstärkungssymbol eintragen.
+4. Die gewünschten besonderen Stützstellen auswählen.
+5. `Neu berechnen` anklicken.
+6. Die Ergebnisse in den sechs getrennten Bereichen auswerten:
 
-  该预设默认只显示题面给出的 8 个支撑频率，不额外补特殊点。
+   1. Modellierung
+   2. Real- und Imaginärteil
+   3. Betrag und Phase
+   4. Stützstellen
+   5. Ortskurve
+   6. Nyquist-Auswertung
 
-内置题的支撑点由传递函数实时重新计算，不会照抄答案页中的近似表格；因此也能用于发现答案表的舍入或录入错误。
+7. Bei Bedarf einen offline nutzbaren HTML-Bericht exportieren.
 
-## 文件说明
+## Eingabeformat
 
-- `app.py`：Tkinter 图形界面；
-- `solver.py`：符号推导、数值计算和 Nyquist 判据；
-- `report.py`：独立 HTML 报告；
-- `test_solver.py`、`test_report.py`：自动验证；
-- `start_nyquist_exam_tool.cmd`：Windows 双击启动入口。
+- Potenzen: `s^2` oder `s**2`
+- Multiplikation: immer mit `*`, beispielsweise `3*K/(s+1)`
+- Dezimalzahlen: mit Punkt, beispielsweise `0.3`
+- Parametersubstitutionen: `T=0.5, a=2`
+- Stützfrequenzen: durch Kommas oder Leerzeichen getrennt
 
-开发或修改后可在本文件夹运行：
+Enthält die Übertragungsfunktion genau einen zu untersuchenden
+Schleifenverstärkungsparameter, kann beispielsweise `KR` als
+Verstärkungssymbol angegeben werden. Zusätzlich ist ein konkreter positiver
+Wert für die grafische Darstellung einzutragen.
+
+## Stützstellen und Wertetabellen
+
+Neben frei eingegebenen Stützfrequenzen können folgende Punkte in die
+Klausurtabellen aufgenommen werden:
+
+- \(\omega=0\);
+- \(\omega\rightarrow\infty\);
+- \(\operatorname{Re}G_0(j\omega)=0\), Schnittpunkt mit der Imaginärachse;
+- \(\operatorname{Im}G_0(j\omega)=0\), Schnittpunkt mit der Realachse.
+
+Die Reihenfolge der eingegebenen Frequenzen bleibt erhalten. Symbolische
+positive Verstärkungen werden in der Tabelle als Koeffizienten dargestellt,
+beispielsweise `−0.050·K_R`.
+
+## Darstellungsmodi
+
+Die Ortskurve besitzt zwei Anzeigemodi:
+
+- **Klausuransicht:** zeigt nur den Zweig für \(\omega\geq0\);
+- **vollständige Nyquist-Ansicht:** zeigt die Zweige für positive und negative
+  Frequenzen.
+
+Der Darstellungsmodus beeinflusst nur die Abbildung in der Oberfläche und im
+HTML-Bericht. Die Stabilitätsentscheidung verwendet immer die vollständige
+Nyquist-Kurve.
+
+## Unterstütztes Systemmodell
+
+Die erste Version unterstützt:
+
+- kontinuierliche, lineare SISO-Systeme;
+- reelle Koeffizienten;
+- streng echte rationale Übertragungsfunktionen;
+- Einheitsgegenkopplung;
+- das gewöhnliche Nyquist-Kriterium.
+
+Bei Polen auf der imaginären Achse werden die noch bestimmbaren Formeln
+ausgegeben. Eine gewöhnliche Nyquist-Stabilitätsaussage wird jedoch
+unterdrückt, da dafür eine modifizierte Kontur erforderlich ist.
+
+## Integrierte Klausurvorlagen
+
+### WS25/26
+
+```text
+G0(s) = 3*KR/((s+1)*(9*s^2+18*s+1))
+```
+
+Die Vorlage ergänzt \(\omega=0\), \(\omega\rightarrow\infty\) und beide
+Achsenschnittpunkte. Einige Imaginärteilwerte der veröffentlichten
+Musterlösung stimmen nicht mit der angegebenen Übertragungsfunktion überein.
+Das Programm weist darauf hin und berechnet alle Werte aus \(G_0(s)\) neu.
+
+### SS25
+
+```text
+GR(s) = 2
+GS(s) = 1/((s+2)*(s^2+0.3*s+1))
+GM(s) = 1
+```
+
+Diese Vorlage zeigt standardmäßig nur die acht in der Aufgabenstellung
+vorgegebenen Stützfrequenzen.
+
+## Projektstruktur
+
+- `app.py`: grafische Tkinter-Benutzeroberfläche;
+- `solver.py`: symbolische Herleitung, numerische Berechnung und
+  Nyquist-Auswertung;
+- `report.py`: Erzeugung des eigenständigen HTML-Berichts;
+- `test_solver.py`: Tests der Berechnungen;
+- `test_report.py`: Tests des Berichtexports;
+- `start_nyquist_exam_tool.cmd`: Windows-Startskript.
+
+## Tests
+
+Alle automatisierten Tests können im Projektordner ausgeführt werden:
 
 ```powershell
 python -m unittest discover -v
 ```
 
-## 隐私
+## Datenschutz
 
-所有计算均在本机完成。工具不需要账号，也不会上传传递函数、参数或导出的报告。
+Alle Berechnungen werden ausschließlich auf dem lokalen Rechner ausgeführt.
+Das Programm benötigt kein Benutzerkonto und lädt weder Übertragungsfunktionen
+noch Parameter oder Berichte hoch.
 
-## Lizenz / 许可证
+## Lizenz
 
-本项目采用 [MIT License](LICENSE)，版权所有 © 2026 InselDonut。
+Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
+
+Copyright © 2026 InselDonut.
